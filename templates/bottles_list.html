@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Коллекция вина{% endblock %}
+{% block content %}
+<h1 class="page-title">Коллекция вина</h1>
+<div class="actions" style="margin-bottom: 1rem;">
+  <a href="{{ url_for('bottle_add') }}" class="btn btn-primary">Добавить вино</a>
+</div>
+
+<form method="get" class="filters">
+  <label>Место:</label>
+  <select name="cellar" onchange="this.form.submit()">
+    <option value="">Все</option>
+    {% for c in cellars %}
+      <option value="{{ c.id }}" {% if request.args.get('cellar') == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <label>Тип:</label>
+  <select name="color" onchange="this.form.submit()">
+    <option value="">Все</option>
+    <option value="red" {% if request.args.get('color') == 'red' %}selected{% endif %}>Красное</option>
+    <option value="white" {% if request.args.get('color') == 'white' %}selected{% endif %}>Белое</option>
+    <option value="rosé" {% if request.args.get('color') == 'rosé' %}selected{% endif %}>Розовое</option>
+    <option value="orange" {% if request.args.get('color') == 'orange' %}selected{% endif %}>Оранжевое</option>
+    <option value="sparkling" {% if request.args.get('color') == 'sparkling' %}selected{% endif %}>Игристое</option>
+  </select>
+</form>
+
+{% if bottles %}
+<div class="table-wrap table-bottles">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Manufacturer</th>
+        <th>Country</th>
+        <th>Region</th>
+        <th>Subregion</th>
+        <th>Type</th>
+        <th>Grapes</th>
+        <th>Stars</th>
+        <th>Quantity</th>
+        <th>Cost</th>
+        <th>Rating</th>
+        <th>Market Value</th>
+        <th>Drink Window</th>
+        <th>Drink</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bottles %}
+      <tr>
+        <td><a href="{{ url_for('bottle_detail', id=b.id) }}" class="bottle-name">{{ b.name }}</a></td>
+        <td>{{ b.producer or '—' }}</td>
+        <td>{{ b.country or '—' }}</td>
+        <td>{{ b.region or '—' }}</td>
+        <td>{{ b.subregion or '—' }}</td>
+        <td>
+          {% if b.color %}
+            <span class="badge badge-{{ b.color }}">{{ {'red':'Красное','white':'Белое','rosé':'Розовое','orange':'Оранжевое','sparkling':'Игристое'}[b.color] }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ b.grape or '—' }}</td>
+        <td class="stars-cell">
+          {% set avg = stars_by_bottle.get(b.id) %}
+          {% if avg is not none %}
+            <span class="stars" title="{{ avg }}">{% for i in range(5) %}{% if i < (avg|round(0, 'common')) %}★{% else %}☆{% endif %}{% endfor %}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ b.quantity }}</td>
+        <td>
+          {% if b.cost_total is not none %}${{ "%.2f" % b.cost_total }}{% else %}—{% endif %}
+        </td>
+        <td>{{ b.external_rating or '—' }}</td>
+        <td>
+          {% if b.market_value_usd is not none %}${{ "%.2f" % b.market_value_usd }}{% else %}—{% endif %}
+        </td>
+        <td>
+          {% if b.drink_window_start and b.drink_window_end %}{{ b.drink_window_start }} — {{ b.drink_window_end }}{% else %}—{% endif %}
+        </td>
+        <td>
+          {% set rec = b.drink_recommendation(current_year) %}
+          {% if rec %}
+            <span class="drink-rec drink-{{ rec|lower|replace(' ', '-') }}">{{ rec }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('bottle_edit', id=b.id) }}" class="btn btn-secondary btn-sm">Изменить</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>В коллекции пока нет вина.</p>
+  <a href="{{ url_for('bottle_add') }}" class="btn btn-primary">Добавить вино</a>
+</div>
+{% endif %}
+{% endblock %}

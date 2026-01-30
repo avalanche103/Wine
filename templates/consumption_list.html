@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Потребление{% endblock %}
+{% block content %}
+<h1 class="page-title">История потребления</h1>
+<div class="actions" style="margin-bottom: 1.5rem;">
+  <a href="{{ url_for('consumption_add') }}" class="btn btn-primary">Записать потребление</a>
+</div>
+
+{% if consumptions %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Вино</th>
+        <th>Кол-во</th>
+        <th>Оценка</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in consumptions %}
+      <tr>
+        <td>{{ c.consumed_at.strftime('%d.%m.%Y') }}</td>
+        <td><a href="{{ url_for('bottle_detail', id=c.bottle_id) }}" style="color: var(--text); text-decoration: none;">{{ c.bottle.name }}{% if c.bottle.vintage %} ({{ c.bottle.vintage }}){% endif %}</a></td>
+        <td>{{ c.quantity }}</td>
+        <td>{{ c.rating or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Записей о потреблении пока нет.</p>
+  <a href="{{ url_for('consumption_add') }}" class="btn btn-primary">Записать потребление</a>
+</div>
+{% endif %}
+{% endblock %}

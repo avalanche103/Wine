@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Учёт вина{% endblock %} — Винная коллекция</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <a href="{{ url_for('index') }}" class="logo">🍷 Винная коллекция</a>
+        <nav class="nav">
+            <a href="{{ url_for('index') }}">Главная</a>
+            <a href="{{ url_for('bottles_list') }}">Коллекция</a>
+            <a href="{{ url_for('cellars_list') }}">Места хранения</a>
+            <a href="{{ url_for('consumption_list') }}">Потребление</a>
+        </nav>
+    </header>
+    <main class="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-messages">
+                    {% for category, message in messages %}
+                        <li class="flash flash-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <p>Учёт хранения и потребления вина</p>
+    </footer>
+</body>
+</html>

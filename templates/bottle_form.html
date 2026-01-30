@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<form method="post" class="form">
+  {{ form.hidden_tag() }}
+  <div class="form-group">
+    {{ form.name.label }}
+    {{ form.name(placeholder='Название вина') }}
+    {% if form.name.errors %}<span style="color: var(--error); font-size: 0.9rem;">{{ form.name.errors[0] }}</span>{% endif %}
+  </div>
+  <div class="form-group">
+    {{ form.producer.label }}
+    {{ form.producer(placeholder='Производитель') }}
+  </div>
+  <div class="form-group">
+    {{ form.country.label }}
+    {{ form.country(placeholder='Страна') }}
+  </div>
+  <div class="form-group">
+    {{ form.region.label }}
+    {{ form.region(placeholder='Регион') }}
+  </div>
+  <div class="form-group">
+    {{ form.subregion.label }}
+    {{ form.subregion(placeholder='Субрегион') }}
+  </div>
+  <div class="form-group">
+    {{ form.vintage.label }}
+    {{ form.vintage(placeholder='Год урожая') }}
+  </div>
+  <div class="form-group">
+    {{ form.grape.label }}
+    {{ form.grape(placeholder='Сорт винограда') }}
+  </div>
+  <div class="form-group">
+    {{ form.color.label }}
+    {{ form.color() }}
+  </div>
+  <div class="form-group">
+    {{ form.quantity.label }}
+    {{ form.quantity() }}
+  </div>
+  <div class="form-group">
+    {{ form.cost_usd.label }}
+    {{ form.cost_usd(placeholder='0.00', step='0.01') }}
+  </div>
+  <div class="form-group">
+    {{ form.purchased_at.label }}
+    {{ form.purchased_at() }}
+  </div>
+  <div class="form-group">
+    {{ form.cellar_id.label }}
+    {{ form.cellar_id() }}
+  </div>
+  <p style="margin-top: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">Внешние параметры (парсинг / ручной ввод)</p>
+  <div class="form-group">
+    {{ form.external_rating.label }}
+    {{ form.external_rating(placeholder='Рейтинг из источников') }}
+  </div>
+  <div class="form-group">
+    {{ form.market_value_usd.label }}
+    {{ form.market_value_usd(placeholder='0.00', step='0.01') }}
+  </div>
+  <div class="form-group">
+    {{ form.drink_window_start.label }}
+    {{ form.drink_window_start(placeholder='Напр. 2024') }}
+  </div>
+  <div class="form-group">
+    {{ form.drink_window_end.label }}
+    {{ form.drink_window_end(placeholder='Напр. 2032') }}
+  </div>
+  <div class="form-group">
+    {{ form.notes.label }}
+    {{ form.notes(placeholder='Заметки') }}
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    {% if bottle %}
+      <a href="{{ url_for('bottle_detail', id=bottle.id) }}" class="btn btn-secondary">Отмена</a>
+    {% else %}
+      <a href="{{ url_for('bottles_list') }}" class="btn btn-secondary">Отмена</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

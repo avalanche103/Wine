@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ bottle.name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ bottle.name }}{% if bottle.vintage %} {{ bottle.vintage }}{% endif %}</h1>
+
+<div class="card" style="margin-bottom: 2rem;">
+  <p><strong>Производитель:</strong> {{ bottle.producer or '—' }}</p>
+  <p><strong>Страна:</strong> {{ bottle.country or '—' }}</p>
+  <p><strong>Регион:</strong> {{ bottle.region or '—' }}</p>
+  <p><strong>Субрегион:</strong> {{ bottle.subregion or '—' }}</p>
+  <p><strong>Сорт:</strong> {{ bottle.grape or '—' }}</p>
+  <p><strong>Тип:</strong> {% if bottle.color %}<span class="badge badge-{{ bottle.color }}">{{ {'red':'Красное','white':'Белое','rosé':'Розовое','orange':'Оранжевое','sparkling':'Игристое'}[bottle.color] }}</span>{% else %}—{% endif %}</p>
+  <p><strong>Количество бутылок:</strong> {{ bottle.quantity }}</p>
+  <p><strong>Стоимость (за бутылку):</strong> {% if bottle.cost_usd is not none %}${{ "%.2f" % bottle.cost_usd }}{% else %}—{% endif %}</p>
+  <p><strong>Cost (всего):</strong> {% if bottle.cost_total is not none %}${{ "%.2f" % bottle.cost_total }}{% else %}—{% endif %}</p>
+  <p><strong>Stars (моя оценка):</strong> {% if stars_avg is not none %}<span class="stars">{% for i in range(5) %}{% if i < (stars_avg|round(0, 'common')) %}★{% else %}☆{% endif %}{% endfor %}</span> ({{ stars_avg }}){% else %}—{% endif %}</p>
+  <p><strong>Rating (внешний):</strong> {{ bottle.external_rating or '—' }}</p>
+  <p><strong>Market Value:</strong> {% if bottle.market_value_usd is not none %}${{ "%.2f" % bottle.market_value_usd }}{% else %}—{% endif %}</p>
+  <p><strong>Drink Window:</strong> {% if bottle.drink_window_start and bottle.drink_window_end %}{{ bottle.drink_window_start }} — {{ bottle.drink_window_end }}{% else %}—{% endif %}</p>
+  <p><strong>Drink:</strong> {% set rec = bottle.drink_recommendation(current_year) %}{% if rec %}<span class="drink-rec drink-{{ rec|lower|replace(' ', '-') }}">{{ rec }}</span>{% else %}—{% endif %}</p>
+  <p><strong>Дата приобретения:</strong> {{ bottle.purchased_at.strftime('%d.%m.%Y') if bottle.purchased_at else '—' }}</p>
+  <p><strong>Место хранения:</strong> {{ bottle.cellar.name if bottle.cellar else '—' }}</p>
+  {% if bottle.notes %}<p><strong>Заметки:</strong> {{ bottle.notes }}</p>{% endif %}
+  <div class="actions" style="margin-top: 1rem;">
+    <a href="{{ url_for('bottle_edit', id=bottle.id) }}" class="btn btn-primary">Редактировать</a>
+    <form action="{{ url_for('bottle_delete', id=bottle.id) }}" method="post" style="display: inline;" onsubmit="return confirm('Удалить вино из коллекции?');">
+      <button type="submit" class="btn btn-danger">Удалить</button>
+    </form>
+  </div>
+</div>
+
+<h2 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 1rem;">История потребления</h2>
+{% if consumptions %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Кол-во</th>
+        <th>Оценка</th>
+        <th>Заметки</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in consumptions %}
+      <tr>
+        <td>{{ c.consumed_at.strftime('%d.%m.%Y') }}</td>
+        <td>{{ c.quantity }}</td>
+        <td>{{ c.rating or '—' }}</td>
+        <td>{{ c.notes or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty-state">Записей о потреблении этого вина пока нет.</p>
+{% endif %}
+
+<a href="{{ url_for('bottles_list') }}" class="btn btn-secondary" style="margin-top: 1rem;">← К коллекции</a>
+{% endblock %}

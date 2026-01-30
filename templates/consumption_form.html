@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<form method="post" class="form">
+  {{ form.hidden_tag() }}
+  <div class="form-group">
+    {{ form.bottle_id.label }}
+    {{ form.bottle_id() }}
+    {% if form.bottle_id.errors %}<span style="color: var(--error); font-size: 0.9rem;">{{ form.bottle_id.errors[0] }}</span>{% endif %}
+  </div>
+  <div class="form-group">
+    {{ form.consumed_at.label }}
+    {{ form.consumed_at() }}
+    {% if form.consumed_at.errors %}<span style="color: var(--error); font-size: 0.9rem;">{{ form.consumed_at.errors[0] }}</span>{% endif %}
+  </div>
+  <div class="form-group">
+    {{ form.quantity.label }}
+    {{ form.quantity() }}
+  </div>
+  <div class="form-group">
+    {{ form.rating.label }}
+    {{ form.rating(placeholder='1–5') }}
+  </div>
+  <div class="form-group">
+    {{ form.notes.label }}
+    {{ form.notes(placeholder='Заметки') }}
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="{{ url_for('consumption_list') }}" class="btn btn-secondary">Отмена</a>
+  </div>
+</form>
+{% endblock %}

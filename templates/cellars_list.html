@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Места хранения{% endblock %}
+{% block content %}
+<h1 class="page-title">Места хранения</h1>
+<div class="actions" style="margin-bottom: 1.5rem;">
+  <a href="{{ url_for('cellar_add') }}" class="btn btn-primary">Добавить место</a>
+</div>
+
+{% if cellars %}
+<div class="card-grid">
+  {% for c in cellars %}
+  <div class="card">
+    <h3>{{ c.name }}</h3>
+    {% if c.description %}<p>{{ c.description }}</p>{% endif %}
+    <p class="meta">Бутылок: {{ c.bottles.count() }}</p>
+    <div class="actions">
+      <a href="{{ url_for('bottles_list', cellar=c.id) }}" class="btn btn-secondary btn-sm">Смотреть вино</a>
+      <a href="{{ url_for('cellar_edit', id=c.id) }}" class="btn btn-secondary btn-sm">Редактировать</a>
+      <form action="{{ url_for('cellar_delete', id=c.id) }}" method="post" style="display: inline;" onsubmit="return confirm('Удалить место хранения?');">
+        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Мест хранения пока нет.</p>
+  <a href="{{ url_for('cellar_add') }}" class="btn btn-primary">Добавить место хранения</a>
+</div>
+{% endif %}
+{% endblock %}

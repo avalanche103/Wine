@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1 class="page-title">Учёт вина</h1>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-value">{{ total_bottles }}</div>
+    <div class="stat-label">бутылок в коллекции</div>
+  </div>
+</div>
+
+<section style="margin-bottom: 2rem;">
+  <h2 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 1rem;">Быстрые действия</h2>
+  <div class="actions">
+    <a href="{{ url_for('bottle_add') }}" class="btn btn-primary">Добавить вино</a>
+    <a href="{{ url_for('consumption_add') }}" class="btn btn-secondary">Записать потребление</a>
+    <a href="{{ url_for('cellar_add') }}" class="btn btn-secondary">Добавить место хранения</a>
+  </div>
+</section>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+  <section>
+    <h2 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 1rem;">Места хранения</h2>
+    {% if cellars %}
+      <ul style="list-style: none; padding: 0; margin: 0;">
+        {% for c in cellars %}
+          <li style="margin-bottom: 0.5rem;">
+            <a href="{{ url_for('bottles_list', cellar=c.id) }}" style="color: var(--text); text-decoration: none;">
+              {{ c.name }}
+            </a>
+            {% if c.description %}<span style="color: var(--text-muted); font-size: 0.9rem;"> — {{ c.description }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('cellars_list') }}" class="btn btn-secondary btn-sm" style="margin-top: 0.75rem;">Все места</a>
+    {% else %}
+      <p class="empty-state">Нет мест хранения. <a href="{{ url_for('cellar_add') }}">Добавить</a></p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 1rem;">Последнее потребление</h2>
+    {% if recent_consumptions %}
+      <ul style="list-style: none; padding: 0; margin: 0;">
+        {% for cons in recent_consumptions %}
+          <li style="margin-bottom: 0.5rem; font-size: 0.95rem;">
+            <strong>{{ cons.bottle.name }}</strong>
+            {% if cons.bottle.vintage %}({{ cons.bottle.vintage }}){% endif %}
+            — {{ cons.consumed_at.strftime('%d.%m.%Y') }}
+            {% if cons.rating %}<span style="color: var(--text-muted);">★ {{ cons.rating }}/5</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('consumption_list') }}" class="btn btn-secondary btn-sm" style="margin-top: 0.75rem;">Вся история</a>
+    {% else %}
+      <p class="empty-state">Записей о потреблении пока нет.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
